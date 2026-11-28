@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DATE_LOCALE } from '../lib/dates'
   import { start, stop } from '../lib/actions'
   import Icon from '../lib/Icon.svelte'
   import ProjectSheet from '../lib/ProjectSheet.svelte'
@@ -64,7 +65,7 @@
         <div class="row-between">
           <div>
             <h3>This week</h3>
-            <div class="small muted">From {new Date(weekFrom).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+            <div class="small muted">From {new Date(weekFrom).toLocaleDateString(DATE_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })}</div>
           </div>
           <span class="bignum mono">{formatHM(weekTotal)}</span>
         </div>

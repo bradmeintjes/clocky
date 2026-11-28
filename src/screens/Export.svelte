@@ -1,4 +1,6 @@
 <script lang="ts">
+  import DateInput from '../lib/ui/DateInput.svelte'
+  import { DATE_LOCALE } from '../lib/dates'
   import { liveQuery } from 'dexie'
   import { db } from '../lib/db'
   import Icon from '../lib/Icon.svelte'
@@ -62,7 +64,7 @@
 
   const dayName = (key: string) => {
     const [y, m, d] = key.split('-').map(Number)
-    return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+    return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })
   }
 
   function csv() {
@@ -97,11 +99,11 @@
     <div class="range">
       <div class="field">
         <label for="ex-from">From</label>
-        <input id="ex-from" class="input" type="date" bind:value={customFrom} />
+        <DateInput id="ex-from" bind:value={customFrom} />
       </div>
       <div class="field">
         <label for="ex-to">To</label>
-        <input id="ex-to" class="input" type="date" bind:value={customTo} />
+        <DateInput id="ex-to" bind:value={customTo} />
       </div>
     </div>
   {/if}

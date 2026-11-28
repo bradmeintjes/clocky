@@ -6,20 +6,15 @@ class Ui {
   /** Current time, ticking every second while a timer runs. */
   now = $state(Date.now())
 
-  startOpen = $state(false)
-  startProjectId = $state<string | undefined>()
-
   editorOpen = $state(false)
   editorEntryId = $state<string | null>(null)
   editorProjectId = $state<string | undefined>()
   editorMode = $state<EditorMode>('edit')
 
-  toast = $state<{ message: string; undo?: () => void; id: number } | null>(null)
+  /** Height of the running-timer bar, so toasts sit above it. */
+  barHeight = $state(0)
 
-  openStart(projectId?: string) {
-    this.startProjectId = projectId
-    this.startOpen = true
-  }
+  toast = $state<{ message: string; undo?: () => void; id: number } | null>(null)
 
   openEntry(entryId: string, mode: EditorMode = 'edit') {
     this.editorEntryId = entryId

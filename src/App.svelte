@@ -4,7 +4,6 @@
   import { router } from './lib/router.svelte'
   import EntryEditor from './lib/EntryEditor.svelte'
   import { projects, running } from './lib/queries'
-  import StartSheet from './lib/StartSheet.svelte'
   import TimerBar from './lib/TimerBar.svelte'
   import Toast from './lib/Toast.svelte'
   import Welcome from './lib/Welcome.svelte'
@@ -89,7 +88,6 @@
     </div>
   </main>
 
-  <StartSheet />
   <EntryEditor />
   <Toast />
   <Nudge />
@@ -146,7 +144,7 @@
     max-width: 720px;
     margin: 0 auto;
     padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
-      calc(var(--tabs-h) + 110px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      calc(var(--tabs-h) + 160px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   .tabs {

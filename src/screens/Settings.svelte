@@ -1,13 +1,11 @@
 <script lang="ts">
-  import { Dialog } from 'bits-ui'
+  import { DATE_LOCALE } from '../lib/dates'
   import { onMount } from 'svelte'
   import Icon from '../lib/Icon.svelte'
-  import ProjectSheet from '../lib/ProjectSheet.svelte'
   import TagSheet from '../lib/TagSheet.svelte'
   import TopBar from '../lib/TopBar.svelte'
-  import Swatch from '../lib/ui/Swatch.svelte'
-  import { projects, tagCounts, tags } from '../lib/queries'
-  import type { Project, Tag } from '../lib/types'
+  import { tagCounts, tags } from '../lib/queries'
+  import type { Tag } from '../lib/types'
   import { sync } from '../lib/sync/sync.svelte'
   import { makeBackup, restoreBackup } from '../lib/data/backup'
   import { ValidationError } from '../lib/data/projects'
@@ -16,15 +14,8 @@
   import { prefs } from '../lib/settings.svelte'
   import Switch from '../lib/ui/Switch.svelte'
 
-  let projectOpen = $state(false)
-  let editProject = $state<Project | null>(null)
   let tagOpen = $state(false)
   let editTag = $state<Tag | null>(null)
-
-  function openProject(p: Project | null) {
-    editProject = p
-    projectOpen = true
-  }
 
   function openTag(t: Tag | null) {
     editTag = t
@@ -41,7 +32,7 @@
     const m = Math.round((Date.now() - t) / 60000)
     if (m < 1) return 'Just now'
     if (m < 60) return `${m} min ago`
-    return new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    return new Date(t).toLocaleString(DATE_LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
   }
   const statusText = $derived(
     sync.status === 'syncing'
@@ -161,27 +152,6 @@
 
 <div class="section">
   <div class="row-between">
-    <h3>Projects</h3>
-    <button class="btn ghost sm" onclick={() => openProject(null)}><Icon name="plus" /> New</button>
-  </div>
-  <div class="group">
-    {#each $projects ?? [] as p (p.id)}
-      <div class="srow">
-        <Swatch name={p.name} color={p.color} size={28} />
-        <div class="grow">
-          <div class="t">{p.name}</div>
-          {#if p.archived}<div class="d">Archived</div>{/if}
-        </div>
-        <button class="btn sm" onclick={() => openProject(p)}>Edit</button>
-      </div>
-    {:else}
-      <div class="srow"><span class="d">No projects yet.</span></div>
-    {/each}
-  </div>
-</div>
-
-<div class="section">
-  <div class="row-between">
     <h3>Tags</h3>
     <button class="btn ghost sm" onclick={() => openTag(null)}><Icon name="plus" /> New</button>
   </div>
@@ -286,28 +256,8 @@
   {#if restoreError}<p class="error" role="alert">{restoreError}</p>{/if}
 </div>
 
-<div class="section">
-  <h3>About</h3>
-  <div class="group">
-    <Dialog.Root>
-      <Dialog.Trigger class="srow about">
-        <Icon name="info" />
-        <span class="grow t">About Clocky</span>
-        <Icon name="chev" />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay class="scrim" />
-        <Dialog.Content class="dialog">
-          <Dialog.Title class="dialog-title">Clocky</Dialog.Title>
-          <Dialog.Description class="muted">A small, personal time tracker. Version {__APP_VERSION__}.</Dialog.Description>
-          <Dialog.Close class="btn primary dialog-close">Close</Dialog.Close>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  </div>
-</div>
+<p class="footer small muted">Clocky {__APP_VERSION__}</p>
 
-<ProjectSheet bind:open={projectOpen} project={editProject} />
 <TagSheet bind:open={tagOpen} tag={editTag} tags={$tags ?? []} usage={editTag ? count(editTag.id) : 0} />
 
 <style>
@@ -365,14 +315,9 @@
     outline-offset: 2px;
   }
 
-  :global(.about) {
-    width: 100%;
-    text-align: left;
-    color: var(--ink);
-  }
-
-  :global(.about svg) {
-    color: var(--ink-3);
+  .footer {
+    margin: 28px 0 8px;
+    text-align: center;
   }
 
 </style>

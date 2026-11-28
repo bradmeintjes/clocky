@@ -1,4 +1,5 @@
 // Export periods as inclusive ranges of local date keys (YYYY-MM-DD).
+import { DATE_LOCALE } from '../dates'
 import { addDaysToKey } from '../zone'
 
 export type PeriodKind = 'this-month' | 'last-month' | 'this-week' | 'last-week' | 'custom'
@@ -26,7 +27,7 @@ function monthName(y: number, m: number) {
 
 function shortDate(key: string) {
   const [y, m, d] = key.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(y, m - 1, d).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function periodFor(
