@@ -8,7 +8,7 @@
   import Switch from '../lib/ui/Switch.svelte'
   import { entriesBetween, projects, running } from '../lib/queries'
   import { weekStartDay } from '../lib/settings.svelte'
-  import { addDays, formatHM, HOUR, MIN, startOfWeek, workedMs } from '../lib/time'
+  import { addDays, chartMax, formatHM, MIN, startOfWeek, workedMs } from '../lib/time'
   import { ui } from '../lib/ui-state.svelte'
 
   const weekFrom = startOfWeek(Date.now(), weekStartDay())
@@ -40,7 +40,7 @@
       }
       return { d, seg: [...seg.entries()], total: [...seg.values()].reduce((a, b) => a + b, 0) }
     })
-    const max = Math.max(8 * HOUR, ...rows.map((r) => r.total))
+    const max = chartMax(rows.map((r) => r.total))
     return rows.map((r) => ({ ...r, max }))
   })
   const todayIndex = $derived(days.findIndex((d, i) => ui.now >= d && (i === 6 || ui.now < days[i + 1])))

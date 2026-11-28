@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatBreak, formatHM, HOUR, MIN, startOfWeek, workedMs } from './time'
+import { addDays, chartMax, formatBreak, formatHM, HOUR, MIN, startOfWeek, workedMs } from './time'
 
 describe('workedMs', () => {
   it('subtracts breaks', () => {
@@ -50,5 +50,18 @@ describe('formatBreak', () => {
     expect(formatBreak(20_000)).toBe('< 1 min')
     expect(formatBreak(MIN)).toBe('1 min')
     expect(formatBreak(70 * MIN)).toBe('1h 10m')
+  })
+})
+
+describe('chartMax', () => {
+  it('is at least one hour', () => {
+    expect(chartMax([])).toBe(HOUR)
+    expect(chartMax([0, 0])).toBe(HOUR)
+    expect(chartMax([20 * MIN])).toBe(HOUR)
+  })
+  it('rounds the busiest day up to a whole hour', () => {
+    expect(chartMax([2 * HOUR, 3 * HOUR + MIN])).toBe(4 * HOUR)
+    expect(chartMax([5 * HOUR])).toBe(5 * HOUR)
+    expect(chartMax([9 * HOUR + 30 * MIN])).toBe(10 * HOUR)
   })
 })
