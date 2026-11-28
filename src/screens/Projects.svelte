@@ -54,7 +54,13 @@
   const dayName = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)
 </script>
 
-<TopBar><h1>Projects</h1></TopBar>
+<TopBar>
+  <h1>Projects</h1>
+  {#snippet actions()}
+    <a class="navbtn" href="#/export"><Icon name="export" />Export</a>
+    <a class="navbtn round" href="#/settings" aria-label="Settings"><Icon name="sliders" /></a>
+  {/snippet}
+</TopBar>
 
 {#if $projects && all.length === 0}
   <div class="section">
@@ -135,6 +141,31 @@
 <ProjectSheet bind:open={creating} oncreated={(p) => (location.hash = `#/project/${p.id}`)} />
 
 <style>
+  .navbtn {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .navbtn.round {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .navbtn:hover {
+    background: var(--surface-2);
+  }
+
   .badge {
     width: 56px;
     height: 56px;

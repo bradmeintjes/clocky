@@ -23,7 +23,7 @@
     position: fixed;
     z-index: 60;
     left: 50%;
-    bottom: calc(var(--tabs-h) + var(--bar-h) + 22px + env(safe-area-inset-bottom));
+    bottom: calc(var(--bar-h) + 24px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 32px);

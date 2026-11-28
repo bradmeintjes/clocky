@@ -94,13 +94,6 @@
   <Nudge />
   <ConfirmDialog />
 
-  <nav class="tabs" aria-label="Main">
-    {#each tabs as tab (tab.name)}
-      <a href={tab.href} aria-current={active === tab.name ? 'page' : undefined}>
-        <Icon name={tab.icon} /><span>{tab.label}</span>
-      </a>
-    {/each}
-  </nav>
 </div>
 {/if}
 
@@ -141,40 +134,12 @@
     display: none;
   }
 
-  /* Phone: content, then fixed bottom tabs. */
+  /* Phone: content only; Export and Settings open from buttons on Projects. */
   .main {
     max-width: 720px;
     margin: 0 auto;
     padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
-      calc(var(--tabs-h) + 160px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  }
-
-  .tabs {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 20;
-    display: flex;
-    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-  }
-
-  .tabs a {
-    flex: 1;
-    height: var(--tabs-h);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ink-3);
-    text-decoration: none;
-  }
-
-  .tabs a[aria-current='page'] {
-    color: var(--accent);
+      calc(150px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   /* Wide screens: sidebar + content. */
@@ -261,10 +226,6 @@
       flex: none;
       border-radius: 3px;
       background: var(--pc);
-    }
-
-    .tabs {
-      display: none;
     }
 
     .main {
