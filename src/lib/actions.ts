@@ -9,8 +9,8 @@ async function projectName(id: string) {
 
 export async function start(fields: EntryFields) {
   const { stopped } = await startTimer(fields)
-  const name = await projectName(fields.projectId)
-  ui.showToast(stopped ? `Stopped ${await projectName(stopped.projectId)} and started ${name}` : `Timer started on ${name}`)
+  // The bottom bar shows a plain start; only say so when another timer was stopped.
+  if (stopped) ui.showToast(`Stopped ${await projectName(stopped.projectId)} and started ${await projectName(fields.projectId)}`)
 }
 
 export async function stop() {
