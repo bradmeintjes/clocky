@@ -8,7 +8,7 @@
   import Switch from '../lib/ui/Switch.svelte'
   import { entriesBetween, projects, running } from '../lib/queries'
   import { weekStartDay } from '../lib/settings.svelte'
-  import { addDays, formatHM, HOUR, startOfWeek, workedMs } from '../lib/time'
+  import { addDays, formatHM, HOUR, MIN, startOfWeek, workedMs } from '../lib/time'
   import { ui } from '../lib/ui-state.svelte'
 
   const weekFrom = startOfWeek(Date.now(), weekStartDay())
@@ -44,6 +44,13 @@
     return rows.map((r) => ({ ...r, max }))
   })
   const todayIndex = $derived(days.findIndex((d, i) => ui.now >= d && (i === 6 || ui.now < days[i + 1])))
+  const range = $derived.by(() => {
+    const a = new Date(weekFrom)
+    const b = new Date(days[6])
+    const end = b.toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short' })
+    const start = a.getMonth() === b.getMonth() ? String(a.getDate()) : a.toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short' })
+    return `${start} to ${end}`
+  })
   const dayName = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)
 </script>
 
@@ -62,24 +69,22 @@
   <div class="layout">
     <div class="section">
       <div class="weekstrip">
-        <div class="row-between">
-          <div>
-            <h3>This week</h3>
-            <div class="small muted">From {new Date(weekFrom).toLocaleDateString(DATE_LOCALE, { weekday: 'short', day: 'numeric', month: 'short' })}</div>
-          </div>
-          <span class="bignum mono">{formatHM(weekTotal)}</span>
+        <div class="weekhead">
+          <h3>This week <span class="range">· {range}</span></h3>
+          <span class="weektotal mono">{formatHM(weekTotal)}</span>
         </div>
-        <div class="bars" aria-hidden="true">
-          {#each bars as b (b.d)}
-            <div class="bar">
-              {#each b.seg as [pid, ms] (pid)}
-                <span style="height:{((ms / b.max) * 100).toFixed(1)}%;background:{colorOf.get(pid) ?? 'var(--ink-3)'}"></span>
-              {/each}
+        <div class="days">
+          {#each bars as b, i (b.d)}
+            <div class="day" class:today={i === todayIndex}>
+              <span class="daytotal mono">{b.total >= MIN ? formatHM(b.total) : ''}</span>
+              <div class="bar" aria-hidden="true">
+                {#each b.seg as [pid, ms] (pid)}
+                  <span style="height:{((ms / b.max) * 100).toFixed(1)}%;background:{colorOf.get(pid) ?? 'var(--ink-3)'}"></span>
+                {/each}
+              </div>
+              <span class="dayname">{dayName(b.d)}</span>
             </div>
           {/each}
-        </div>
-        <div class="barlbl">
-          {#each days as d, i (d)}<span class:today={i === todayIndex}>{dayName(d)}</span>{/each}
         </div>
       </div>
     </div>
@@ -146,54 +151,91 @@
   }
 
   .weekstrip {
-    padding: 14px 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-m);
   }
 
-  .bignum {
-    font-size: 1.9rem;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.03em;
+  .weekhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
   }
 
-  .bars {
+  .weekhead h3 {
+    margin: 0;
+  }
+
+  .range {
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .weektotal {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .days {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px;
-    align-items: end;
-    height: 84px;
-    margin-top: 10px;
+  }
+
+  .day {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .daytotal {
+    height: 12px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 12px;
+    color: var(--ink);
   }
 
   .bar {
     display: flex;
     flex-direction: column-reverse;
-    height: 100%;
+    gap: 2px;
+    height: 48px;
+    padding: 2px;
+    box-sizing: border-box;
     overflow: hidden;
-    border-radius: 5px;
+    border-radius: 6px;
     background: var(--surface-2);
   }
 
   .bar span {
     display: block;
+    flex-shrink: 0;
+    border-radius: 3px;
   }
 
-  .barlbl {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-    margin-top: 6px;
+  .today .bar {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  .dayname {
     font-size: 0.6875rem;
     color: var(--ink-3);
-    text-align: center;
   }
 
-  .barlbl .today {
+  .today .dayname {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .proj {

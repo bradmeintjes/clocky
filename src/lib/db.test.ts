@@ -22,3 +22,25 @@ describe('ClockyDB', () => {
     db.close()
   })
 })
+
+describe('v3 upgrade', () => {
+  it('moves projects from the old palette to the muted one and marks them for sync', async () => {
+    const name = 'test-' + ulid()
+    const old = new Dexie(name)
+    old.version(2).stores({ projects: 'id, updatedAt' })
+    await old.table('projects').bulkAdd([
+      { id: 'a', name: 'A', color: '#E5484D', updatedAt: 1 },
+      { id: 'b', name: 'B', color: '#123456', updatedAt: 1 },
+    ])
+    old.close()
+    const db = new ClockyDB(name)
+    const a = await db.projects.get('a')
+    const b = await db.projects.get('b')
+    expect(a?.color).toBe('#B85C6A')
+    expect(a?.dirty).toBe(1)
+    expect(a!.updatedAt).toBeGreaterThan(1)
+    expect(b).toMatchObject({ color: '#123456', updatedAt: 1 })
+    expect(b?.dirty).toBeUndefined()
+    db.close()
+  })
+})
