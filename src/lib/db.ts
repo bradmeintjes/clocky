@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { currentColor } from './palette'
 import type { Attachment, Entry, Meta, Project, StoredBlob, Tag } from './types'
 
 export class ClockyDB extends Dexie {
@@ -26,6 +27,20 @@ export class ClockyDB extends Dexie {
     this.version(2).stores({
       entries: 'id, start, [projectId+start], updatedAt',
     })
+    // v3: project colours move to the muted palette. Changed projects are marked dirty
+    // with a new updatedAt, so the next sync pushes the new colour.
+    this.version(3).upgrade((tx) =>
+      tx
+        .table('projects')
+        .toCollection()
+        .modify((p: Project) => {
+          const next = currentColor(p.color)
+          if (next === p.color) return
+          p.color = next
+          p.updatedAt = Date.now()
+          p.dirty = 1
+        }),
+    )
   }
 }
 

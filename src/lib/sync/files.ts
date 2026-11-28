@@ -1,5 +1,6 @@
 // How local records map to Drive files, and how files are encoded and merged.
 import type { Attachment, Entry, Project, Synced, Tag } from '../types'
+import { currentColor } from '../palette'
 
 export type Table = 'projects' | 'tags' | 'entries' | 'attachments'
 export const TABLES: Table[] = ['projects', 'tags', 'entries', 'attachments']
@@ -71,6 +72,8 @@ export async function toWire(table: Table, r: AnyRecord): Promise<unknown> {
 export function fromWire(table: Table, w: Record<string, unknown>): AnyRecord {
   const r = { ...w }
   delete r.dirty
+  // Old devices and backups may carry the previous, brighter project colours.
+  if (table === 'projects' && typeof r.color === 'string') r.color = currentColor(r.color)
   if (table === 'attachments' && typeof r.thumb === 'string') r.thumb = dataUrlToBlob(r.thumb)
   return r as unknown as AnyRecord
 }
