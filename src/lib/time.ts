@@ -57,3 +57,8 @@ export function formatBreak(ms: number): string {
   const m = Math.round(ms / MIN)
   return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m} min`
 }
+
+/** Top of the week chart: the busiest day rounded up to a whole hour, at least one hour. */
+export function chartMax(dayTotals: number[]): number {
+  return Math.max(HOUR, Math.ceil(Math.max(0, ...dayTotals) / HOUR) * HOUR)
+}
