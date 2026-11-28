@@ -88,3 +88,15 @@ test('starting another project asks before stopping the running timer', async ({
   await expect(bar(page)).toContainText('Admin')
   await expect(page.locator('.toast')).toHaveCount(0)
 })
+
+test('Export and Settings open from Projects and lead back', async ({ page }) => {
+  await startLocal(page)
+  await expect(page.getByRole('navigation', { name: 'Main' }).filter({ visible: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Export' }).click()
+  await expect(page.getByRole('heading', { name: 'Export', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to projects' }).click()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to projects' }).click()
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible()
+})

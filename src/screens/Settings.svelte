@@ -94,7 +94,7 @@
   })
 </script>
 
-<TopBar><h1>Settings</h1></TopBar>
+<TopBar back><h1>Settings</h1></TopBar>
 
 <div class="section">
   <h3>Account and sync</h3>
