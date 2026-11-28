@@ -14,6 +14,14 @@ class Ui {
   /** Height of the running-timer bar, so toasts sit above it. */
   barHeight = $state(0)
 
+  /** An open yes/no question; answered by ConfirmDialog. */
+  confirmAsk = $state<{ title: string; message: string; confirm: string; resolve: (ok: boolean) => void } | null>(null)
+
+  confirm(q: { title: string; message: string; confirm: string }): Promise<boolean> {
+    this.confirmAsk?.resolve(false)
+    return new Promise((resolve) => (this.confirmAsk = { ...q, resolve }))
+  }
+
   toast = $state<{ message: string; undo?: () => void; id: number } | null>(null)
 
   openEntry(entryId: string, mode: EditorMode = 'edit') {
