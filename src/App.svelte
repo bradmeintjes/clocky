@@ -8,6 +8,7 @@
   import Toast from './lib/Toast.svelte'
   import Welcome from './lib/Welcome.svelte'
   import Nudge from './lib/Nudge.svelte'
+  import ConfirmDialog from './lib/ConfirmDialog.svelte'
   import { sync } from './lib/sync/sync.svelte'
   import { ui } from './lib/ui-state.svelte'
   import Project from './screens/Project.svelte'
@@ -91,6 +92,7 @@
   <EntryEditor />
   <Toast />
   <Nudge />
+  <ConfirmDialog />
 
   <nav class="tabs" aria-label="Main">
     {#each tabs as tab (tab.name)}

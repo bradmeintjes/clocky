@@ -1,6 +1,6 @@
 // Timer actions as the UI uses them: data change plus toast and follow-up sheet.
 import { db } from './db'
-import { deleteEntry, pauseTimer, restoreEntry, resumeTimer, startTimer, stopTimer, type EntryFields } from './data/entries'
+import { deleteEntry, getRunning, pauseTimer, restoreEntry, resumeTimer, startTimer, stopTimer, type EntryFields } from './data/entries'
 import { ui } from './ui-state.svelte'
 
 async function projectName(id: string) {
@@ -8,9 +8,17 @@ async function projectName(id: string) {
 }
 
 export async function start(fields: EntryFields) {
-  const { stopped } = await startTimer(fields)
-  // The bottom bar shows a plain start; only say so when another timer was stopped.
-  if (stopped) ui.showToast(`Stopped ${await projectName(stopped.projectId)} and started ${await projectName(fields.projectId)}`)
+  // Starting stops the running timer, so ask first.
+  const cur = await getRunning()
+  if (cur) {
+    const ok = await ui.confirm({
+      title: `Stop ${await projectName(cur.projectId)}?`,
+      message: `Its timer is running. Starting ${await projectName(fields.projectId)} stops it and saves the time so far.`,
+      confirm: 'Stop and start',
+    })
+    if (!ok) return
+  }
+  await startTimer(fields)
 }
 
 export async function stop() {
