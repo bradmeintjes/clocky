@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatHM, HOUR, MIN, startOfWeek, workedMs } from './time'
+import { addDays, formatBreak, formatHM, HOUR, MIN, startOfWeek, workedMs } from './time'
 
 describe('workedMs', () => {
   it('subtracts breaks', () => {
@@ -42,5 +42,13 @@ describe('startOfWeek', () => {
 describe('addDays', () => {
   it('adds calendar days', () => {
     expect(new Date(addDays(new Date(2026, 10, 30).getTime(), 1))).toEqual(new Date(2026, 11, 1))
+  })
+})
+
+describe('formatBreak', () => {
+  it('shows short breaks as under a minute', () => {
+    expect(formatBreak(20_000)).toBe('< 1 min')
+    expect(formatBreak(MIN)).toBe('1 min')
+    expect(formatBreak(70 * MIN)).toBe('1h 10m')
   })
 })

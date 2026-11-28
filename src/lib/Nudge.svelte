@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DateInput from './ui/DateInput.svelte'
   // "Still working?" prompt for a long-running timer (PLAN §5). Measured from the latest
   // start or resume; dismissing keeps it quiet until the next start or resume.
   import { Dialog } from 'bits-ui'
@@ -99,7 +100,7 @@
         <form class="nudge-form" onsubmit={stop}>
           <div class="field">
             <label for="nd-date">Date</label>
-            <input id="nd-date" class="input" type="date" bind:value={date} />
+            <DateInput id="nd-date" bind:value={date} />
           </div>
           <div class="field">
             <label for="nd-time">End time</label>

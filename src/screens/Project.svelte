@@ -1,15 +1,15 @@
 <script lang="ts">
   import { liveQuery } from 'dexie'
-  import { pause, resume, stop } from '../lib/actions'
-  import { isPaused } from '../lib/data/entries'
+  import { start } from '../lib/actions'
   import { dayLabel } from '../lib/dates'
   import { db } from '../lib/db'
   import EntryRow from '../lib/EntryRow.svelte'
   import Icon from '../lib/Icon.svelte'
   import ProjectSheet from '../lib/ProjectSheet.svelte'
+  import RunningTask from '../lib/RunningTask.svelte'
   import { projectEntries, running, tags } from '../lib/queries'
   import { weekStartDay } from '../lib/settings.svelte'
-  import { formatHM, formatHMS, startOfMonth, startOfWeek, workedMs } from '../lib/time'
+  import { formatHM, startOfMonth, startOfWeek, workedMs } from '../lib/time'
   import type { Entry } from '../lib/types'
   import Swatch from '../lib/ui/Swatch.svelte'
   import { ui } from '../lib/ui-state.svelte'
@@ -31,7 +31,6 @@
   const tagsById = $derived(new Map(($tags ?? []).map((t) => [t.id, t])))
   const p = $derived($project && !$project.deleted ? $project : undefined)
   const run = $derived($running && $running.projectId === id ? $running : undefined)
-  const paused = $derived(run ? isPaused(run) : false)
 
   const sum = (from: number) => list.filter((e) => e.start >= from).reduce((s, e) => s + workedMs(e, ui.now), 0)
   const week = $derived(sum(startOfWeek(ui.now, weekStartDay())))
@@ -75,20 +74,9 @@
         <span>This project is archived. Its time still shows up in exports for the periods it covers.</span>
       </div>
     {:else if run}
-      <div class="runbox" class:paused>
-        <div class="grow">
-          <div class="small state">{paused ? 'On break' : 'Running'} · {run.task || 'No task'}</div>
-          <div class="mono clock">{formatHMS(workedMs(run, ui.now))}</div>
-        </div>
-        {#if paused}
-          <button class="rbtn" aria-label="Resume" onclick={resume}><Icon name="play" /></button>
-        {:else}
-          <button class="rbtn" aria-label="Pause for a break" onclick={pause}><Icon name="pause" /></button>
-        {/if}
-        <button class="rbtn stop" aria-label="Stop timer" onclick={stop}><Icon name="stop" /></button>
-      </div>
+      {#key run.id}<RunningTask entry={run} />{/key}
     {:else}
-      <button class="btn go big block" onclick={() => ui.openStart(p.id)}><Icon name="play" /> Start timer</button>
+      <button class="btn go big block" onclick={() => start({ projectId: p.id })}><Icon name="play" /> Start timer</button>
     {/if}
   </div>
 
@@ -189,57 +177,6 @@
     color: var(--ink-3);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-  }
-
-  .runbox {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--live-soft);
-  }
-
-  .runbox.paused {
-    background: var(--pause-soft);
-  }
-
-  .runbox .grow {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .state {
-    font-weight: 600;
-    color: var(--live);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .paused .state {
-    color: var(--pause);
-  }
-
-  .clock {
-    font-size: 1.6rem;
-    font-weight: 700;
-  }
-
-  .rbtn {
-    width: 42px;
-    height: 42px;
-    flex: none;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  .rbtn.stop {
-    background: var(--ink);
-    color: var(--bg);
   }
 
   .dsep {

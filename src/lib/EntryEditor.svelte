@@ -12,6 +12,7 @@
   import type { Entry } from './types'
   import ProjectSelect from './ui/ProjectSelect.svelte'
   import Sheet from './ui/Sheet.svelte'
+  import DateInput from './ui/DateInput.svelte'
   import TagInput from './ui/TagInput.svelte'
   import { ui } from './ui-state.svelte'
   import { clockTime, localZone } from './zone'
@@ -97,7 +98,6 @@
     })
     return t
   }
-  const manual = $derived(mode === 'new' || !!original?.manual || timesEdited)
   const preview = $derived(parsed ? { ...parsed, end: parsed.end } : null)
   const worked = $derived(preview ? workedMs(preview, ui.now) : 0)
   const breaks = $derived(preview ? breakMs(preview, ui.now) : 0)
@@ -142,11 +142,7 @@
   }
 </script>
 
-{#snippet coreFields()}
-  <div class="field">
-    <label for="ed-proj">Project</label>
-    <ProjectSelect id="ed-proj" bind:value={projectId} />
-  </div>
+{#snippet taskFields()}
   <div class="field">
     <label for="ed-task">Task</label>
     <input class="input" id="ed-task" bind:value={task} placeholder="What are you working on?" autocomplete="off" />
@@ -157,22 +153,20 @@
   </div>
 {/snippet}
 
+{#snippet projectField()}
+  <div class="field">
+    <label for="ed-proj">Project</label>
+    <ProjectSelect id="ed-proj" bind:value={projectId} />
+  </div>
+{/snippet}
+
 {#snippet timeFields()}
   <div class="stack">
-    <div class="row-between">
-      <span class="lbl">Time</span>
-      {#if manual}
-        <span class="badge-manual" title="Added by hand or times edited">Manual</span>
-      {:else if running}
-        <span class="badge-live"><span class="pulse"></span>Live</span>
-      {:else}
-        <span class="small muted">From timer</span>
-      {/if}
-    </div>
+    <span class="lbl">Time</span>
     <div class="grid3">
       <div class="field">
         <label for="ed-date" class="small muted">Date</label>
-        <input class="input" type="date" id="ed-date" bind:value={times.date} />
+        <DateInput id="ed-date" bind:value={times.date} />
       </div>
       <div class="field">
         <label for="ed-start" class="small muted">Start</label>
@@ -206,9 +200,7 @@
     <div class="summary">
       <span>Worked <b class="mono">{formatHM(worked)}</b></span>
       <span>Breaks <b class="mono">{formatHM(breaks)}</b></span>
-      <span class="small muted">Breaks don't count toward worked time.</span>
     </div>
-    <p class="small muted">Changing a date or time marks the entry as manual.</p>
   </div>
 {/snippet}
 
@@ -237,20 +229,22 @@
               : ''}. Add a note while it's fresh.
           </span>
         </div>
+        {@render taskFields()}
         {@render descField(true)}
         {@render attachments()}
         <details class="more">
-          <summary><Icon name="chev" /> Task, tags and times</summary>
+          <summary><Icon name="chev" /> Times and project</summary>
           <div class="stack">
-            {@render coreFields()}
             {@render timeFields()}
+            {@render projectField()}
           </div>
         </details>
       {:else}
-        {@render coreFields()}
-        {@render timeFields()}
+        {@render taskFields()}
         {@render descField(false)}
         {@render attachments()}
+        {@render timeFields()}
+        {@render projectField()}
       {/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     </form>

@@ -4,7 +4,6 @@
   import { router } from './lib/router.svelte'
   import EntryEditor from './lib/EntryEditor.svelte'
   import { projects, running } from './lib/queries'
-  import StartSheet from './lib/StartSheet.svelte'
   import TimerBar from './lib/TimerBar.svelte'
   import Toast from './lib/Toast.svelte'
   import Welcome from './lib/Welcome.svelte'
@@ -89,7 +88,6 @@
     </div>
   </main>
 
-  <StartSheet />
   <EntryEditor />
   <Toast />
   <Nudge />
