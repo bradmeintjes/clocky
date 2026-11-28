@@ -144,7 +144,7 @@
     max-width: 720px;
     margin: 0 auto;
     padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right))
-      calc(var(--tabs-h) + 110px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      calc(var(--tabs-h) + 160px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 
   .tabs {

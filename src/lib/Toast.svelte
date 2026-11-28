@@ -4,7 +4,7 @@
 
 {#if ui.toast}
   {@const t = ui.toast}
-  <div class="toastwrap" role="status" aria-live="polite">
+  <div class="toastwrap" role="status" aria-live="polite" style="--bar-h:{ui.barHeight}px">
     <div class="toast">
       <span>{t.message}</span>
       {#if t.undo}
@@ -23,7 +23,7 @@
     position: fixed;
     z-index: 60;
     left: 50%;
-    bottom: calc(var(--tabs-h) + 92px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabs-h) + var(--bar-h) + 22px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 32px);

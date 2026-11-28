@@ -6,7 +6,6 @@
   import EntryRow from '../lib/EntryRow.svelte'
   import Icon from '../lib/Icon.svelte'
   import ProjectSheet from '../lib/ProjectSheet.svelte'
-  import RunningTask from '../lib/RunningTask.svelte'
   import { projectEntries, running, tags } from '../lib/queries'
   import { weekStartDay } from '../lib/settings.svelte'
   import { formatHM, startOfMonth, startOfWeek, workedMs } from '../lib/time'
@@ -40,6 +39,7 @@
   const groups = $derived.by(() => {
     const out: { key: string; items: Entry[]; total: number }[] = []
     for (const e of list) {
+      if (e.end === null) continue // shown in the bottom bar
       const key = dateKey(e.start, e.tz)
       let g = out[out.length - 1]
       if (!g || g.key !== key) out.push((g = { key, items: [], total: 0 }))
@@ -59,24 +59,28 @@
     <div class="row-between top">
       <div class="title">
         <Swatch name={p.name} color={p.color} size={44} />
-        <h1>{p.name}</h1>
+        <div class="grow">
+          <h1>{p.name}</h1>
+          <div class="stats small">
+            <b class="mono">{formatHM(week)}</b> this week · <b class="mono">{formatHM(month)}</b> in {monthName}
+          </div>
+        </div>
       </div>
       <button class="iconbtn" aria-label="Edit project" onclick={() => (editing = true)}><Icon name="edit" /></button>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>{formatHM(week)}</b><span>This week</span></div>
-      <div class="stat"><b>{formatHM(month)}</b><span>{monthName}</span></div>
-      <div class="stat"><b>{list.length}</b><span>Entries</span></div>
     </div>
     {#if p.archived}
       <div class="notice">
         <Icon name="archive" />
         <span>This project is archived. Its time still shows up in exports for the periods it covers.</span>
       </div>
-    {:else if run}
-      {#key run.id}<RunningTask entry={run} />{/key}
     {:else}
-      <button class="btn go big block" onclick={() => start({ projectId: p.id })}><Icon name="play" /> Start timer</button>
+      <!-- A running timer lives in the bottom bar only, so here it's just Add time. -->
+      <div class="actions">
+        {#if !run}
+          <button class="btn go big grow" onclick={() => start({ projectId: p.id })}><Icon name="play" /> Start timer</button>
+        {/if}
+        <button class="btn big addtime" class:grow={!!run} onclick={() => ui.newEntry(p.id)}><Icon name="plus" /> Add time</button>
+      </div>
     {/if}
   </div>
 
@@ -95,15 +99,11 @@
       <div class="section">
         <div class="empty">
           <h2>No time yet</h2>
-          <p class="muted">Start a timer, or add time you already worked with the + button.</p>
+          <p class="muted">Start a timer, or use Add time for time you already worked.</p>
         </div>
       </div>
     {/if}
   {/each}
-
-  <button class="fab" class:lifted={!!$running} aria-label="Add time by hand" title="Add time by hand" onclick={() => ui.newEntry(p.id)}>
-    <Icon name="plus" />
-  </button>
 
   <ProjectSheet bind:open={editing} project={p} />
 {:else if $project !== undefined || $entries}
@@ -157,26 +157,31 @@
     overflow-wrap: anywhere;
   }
 
-  .stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 22px;
+  .title .grow {
+    min-width: 0;
   }
 
-  .stat b {
-    display: block;
-    font-family: var(--f-mono);
-    font-size: 1.25rem;
-    font-weight: 700;
+  .stats {
+    margin-top: 2px;
+    color: var(--ink-2);
+  }
+
+  .stats b {
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
 
-  .stat span {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--ink-3);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .actions .grow {
+    flex: 1;
+  }
+
+  .addtime {
+    background: var(--surface-2);
   }
 
   .dsep {
@@ -211,37 +216,5 @@
 
   .empty p {
     margin: 0;
-  }
-
-  .fab {
-    position: fixed;
-    z-index: 18;
-    right: max(18px, calc(env(safe-area-inset-right) + 18px));
-    bottom: calc(var(--tabs-h) + 18px + env(safe-area-inset-bottom));
-    width: 56px;
-    height: 56px;
-    display: grid;
-    place-items: center;
-    border-radius: 18px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    box-shadow: var(--shadow);
-  }
-
-  .fab.lifted {
-    bottom: calc(var(--tabs-h) + 92px + env(safe-area-inset-bottom));
-  }
-
-  .fab :global(svg) {
-    width: 26px;
-    height: 26px;
-  }
-
-  @media (min-width: 960px) {
-    .fab,
-    .fab.lifted {
-      bottom: 32px;
-      right: 40px;
-    }
   }
 </style>

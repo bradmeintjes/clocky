@@ -11,6 +11,9 @@ class Ui {
   editorProjectId = $state<string | undefined>()
   editorMode = $state<EditorMode>('edit')
 
+  /** Height of the running-timer bar, so toasts sit above it. */
+  barHeight = $state(0)
+
   toast = $state<{ message: string; undo?: () => void; id: number } | null>(null)
 
   openEntry(entryId: string, mode: EditorMode = 'edit') {
