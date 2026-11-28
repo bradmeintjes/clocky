@@ -15,6 +15,7 @@ npm install
 npm run dev      # http://localhost:5173/clocky/
 npm run check    # svelte-check and TypeScript
 npm test         # unit tests (Vitest)
+npm run e2e      # browser tests (Playwright, phone-sized Chromium; Google is faked)
 npm run build    # production build in dist/
 npm run preview  # serve the build, with the service worker
 ```
@@ -23,7 +24,7 @@ Stack: Svelte 5, TypeScript, Vite, Dexie (IndexedDB), Bits UI with plain CSS, an
 
 ## Deployment
 
-Every push to `main` builds the app and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). Pull requests run type checks, unit tests and a build (`.github/workflows/ci.yml`).
+Every push to `main` builds the app and deploys it to GitHub Pages (`.github/workflows/deploy.yml`). Pull requests run type checks, unit tests, a build and the browser tests (`.github/workflows/ci.yml`).
 
 One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
 
